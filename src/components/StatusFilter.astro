@@ -14,9 +14,9 @@ const { statuses } = Astro.props;
     data-menu-button
     aria-haspopup="menu"
     aria-expanded="false"
-    class="inline-flex min-h-9 items-center gap-1.5 rounded-sm px-1.5 py-1 text-meta font-semibold text-accent transition-colors hover:bg-surface-hover max-lg:min-h-11"
+    class="inline-flex h-8 items-center gap-1.5 rounded-md bg-surface px-2.5 text-caption font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink max-md:h-9 max-md:text-meta"
   >
-    <Icon name="filter" class="h-3.5 w-3.5 shrink-0" />
+    <Icon name="filter" class="h-3.5 w-3.5 shrink-0 text-accent" />
     <span data-status-label>{statuses[0]?.label}</span>
     <Icon name="chevron-down" class="h-3 w-3 shrink-0" />
   </button>
@@ -25,7 +25,7 @@ const { statuses } = Astro.props;
     data-menu-panel
     role="menu"
     popover="manual"
-    class="fixed inset-auto m-0 w-44 flex-col overflow-hidden rounded-md border border-line bg-elevated p-1 shadow-small [&:popover-open]:flex"
+    class="fixed inset-auto m-0 w-40 flex-col overflow-hidden rounded-md bg-surface p-1 shadow-small [&:popover-open]:flex"
   >
     {statuses.map((s, i) => (
       <button
@@ -34,7 +34,7 @@ const { statuses } = Astro.props;
         data-value={s.value}
         data-label={s.label}
         aria-current={i === 0 ? 'true' : 'false'}
-        class="flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-ui font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=true]:text-ink [&[aria-current=true]_[data-check]]:opacity-100"
+        class="flex items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-meta font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=true]:text-ink"
       >
         {s.label}
         <span data-check class="opacity-0 transition-opacity"><Icon name="check" class="h-3.5 w-3.5 shrink-0 text-accent" /></span>

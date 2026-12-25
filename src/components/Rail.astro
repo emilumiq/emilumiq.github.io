@@ -10,14 +10,14 @@ interface Props {
 const { id, label, wide = false } = Astro.props;
 
 const liWidth = wide
-  ? '[&>li]:w-[128px] sm:[&>li]:w-[140px]'
-  : '[&>li]:w-[108px] sm:[&>li]:w-[120px]';
+  ? '[&>li]:w-[calc((100%_-_16px)/3)] sm:[&>li]:w-[168px] lg:[&>li]:w-[184px]'
+  : '[&>li]:w-[calc((100%_-_16px)/3)] sm:[&>li]:w-[128px] lg:[&>li]:w-[140px]';
 
 const arrow =
-  'absolute top-1/2 z-20 flex h-[51px] w-[35px] -translate-y-[calc(50%+31px)] items-center justify-center rounded-[15px] bg-elevated/90 text-accent opacity-0 shadow-small transition-[opacity,background-color] duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100 hover:bg-elevated [&[hidden]]:hidden';
+  'absolute top-1/2 z-20 flex h-[51px] w-[35px] -translate-y-[calc(50%+31px)] items-center justify-center rounded-[15px] bg-elevated/90 text-ink opacity-0 shadow-small transition-[opacity,background-color] duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100 hover:bg-elevated [&[hidden]]:hidden';
 ---
 
-<div class="group/carousel relative mt-1" data-carousel>
+<div class="group/carousel relative sm:mt-1" data-carousel>
   <button
     class={`${arrow} left-0`}
     type="button"
@@ -30,7 +30,7 @@ const arrow =
   <ul
     id={id}
     class:list={[
-      '-mx-4 flex gap-3 overflow-x-auto scroll-smooth py-1 pl-4 [scrollbar-width:none] [scroll-padding-inline:1rem] [scroll-snap-type:x_mandatory] [&::-webkit-scrollbar]:hidden [&>li]:shrink-0 [&>li]:snap-start [&::after]:block [&::after]:w-1 [&::after]:shrink-0 [&::after]:content-[""]',
+      'flex gap-2 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [scroll-snap-type:x_mandatory] [&::-webkit-scrollbar]:hidden [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:snap-start sm:gap-3',
       liWidth,
     ]}
     data-carousel-track
@@ -57,8 +57,19 @@ const arrow =
       prev.hidden = track.scrollLeft <= 0;
       next.hidden = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
     };
-    prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * 0.8 }));
-    next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.8 }));
+    const scrollPage = (direction: 1 | -1) => {
+      const card = track.querySelector<HTMLElement>(':scope > li');
+      const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+      const step = card ? card.offsetWidth + gap : 0;
+      const pages = step > 0 ? Math.max(1, Math.floor(track.clientWidth / step)) : 0;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({
+        left: step > 0 ? direction * pages * step : direction * track.clientWidth * 0.85,
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    };
+    prev.addEventListener('click', () => scrollPage(-1));
+    next.addEventListener('click', () => scrollPage(1));
     track.addEventListener('scroll', update, { passive: true });
     update();
   }

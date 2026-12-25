@@ -12,26 +12,32 @@ interface Props {
 const { title, icon, href, id, class: className = '' } = Astro.props;
 ---
 
-<section id={id} class:list={['overflow-hidden rounded-md bg-elevated', className]}>
-  <header class="flex h-9 items-center justify-center gap-2 px-4">
+<section
+  id={id}
+  class:list={[
+    'flex flex-col overflow-hidden max-md:rounded-none max-md:bg-transparent md:rounded-md md:bg-elevated',
+    className,
+  ]}
+>
+  <header class="relative flex h-8 shrink-0 items-center justify-center gap-1.5 px-0 md:h-10 md:px-4">
     {icon && <Icon name={icon} class="h-4 w-4 shrink-0 text-accent" />}
     {
       href ? (
         <a class="group/link inline-flex min-w-0 items-center gap-1" href={href}>
-          <h2 class="truncate text-heading font-bold transition-colors group-hover/link:text-accent">
+          <h2 class="truncate font-display text-subtitle font-semibold transition-colors group-hover/link:text-accent-strong">
             {title}
           </h2>
           <Icon
             name="arrow-right"
-            class="h-3.5 w-3.5 shrink-0 text-faint transition-colors group-hover/link:text-accent"
+            class="h-4 w-4 shrink-0 text-faint transition-colors group-hover/link:text-accent"
           />
         </a>
       ) : (
-        <h2 class="truncate text-heading font-bold">{title}</h2>
+        <h2 class="truncate font-display text-subtitle font-semibold">{title}</h2>
       )
     }
   </header>
-  <div class="px-4 pt-0.5 pb-2.5">
+  <div class="flex min-h-0 flex-1 flex-col px-0 pt-0 pb-0 md:px-4 md:pt-1 md:pb-2.5 max-md:gap-0">
     <slot />
   </div>
 </section>

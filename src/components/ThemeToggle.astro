@@ -1,6 +1,19 @@
+---
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+---
+
 <button
-  id="theme-toggle"
-  class="grid size-9 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-surface-hover hover:text-ink max-lg:size-11"
+  data-theme-toggle
+  class:list={[
+    'grid size-9 shrink-0 place-items-center transition-colors',
+    overlay
+      ? 'theme-overlay-toggle size-8 text-ink hover:text-accent'
+      : 'rounded-md text-muted hover:bg-surface-hover hover:text-ink max-md:size-10',
+  ]}
   type="button"
   aria-label="Toggle theme"
   title="Toggle theme"

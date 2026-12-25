@@ -1,18 +1,10 @@
-# Hi, I'm Emily 🌺🐚
+# Hi, I'm emily 🌸
 
 🌐 [emilumiq.github.io](https://emilumiq.github.io)
 
 she/her <img src="public/transgender-flag.svg" alt="" height="18"> <img src="public/lesbian-flag.svg" alt="" height="18">
 
-I do releases on torrent trackers and maintain a few side projects.
-
-## Projects
-
-**[NeoWatch](https://w.neome.uk)** — movie & tv catalog backed by Bun/ElysiaJS API. · [source](https://git.neome.uk/Neo/neowatch-web)
-
-**[NeoID](https://id.neome.uk)** — unified auth service. · [source](https://git.neome.uk/Neo/neo-id)
-
-**[Mailly](https://mail.neome.uk)** — Gmail mail client. · [source](https://git.neome.uk/emilumiq/mailly)
+I do releases on torrent trackers and watch anime, tv shows, cartoons, movies and more.
 
 ## Links
 

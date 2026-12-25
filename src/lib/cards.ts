@@ -27,7 +27,7 @@ const PROGRESS_UNITS: Record<string, string> = {
 
 const STATUS_TEXT: Record<string, string> = {
   'In progress': 'text-[var(--status-current)]',
-  Completed: 'text-accent',
+  Completed: 'text-[var(--status-completed)]',
   Planning: 'text-[var(--status-planning)]',
   Paused: 'text-[var(--status-paused)]',
   Dropped: 'text-[var(--status-dropped)]',
@@ -46,12 +46,69 @@ function formatDate(raw: string | null): string | null {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+function progressText(entry: Entry): string | null {
+  const progress = entry.progress ?? 0;
+  if (progress <= 0 || entry.media_type === 'movie') return null;
+  const maxProg = entry.max_progress;
+  const unit = PROGRESS_UNITS[entry.media_type] ?? 'ep';
+  return maxProg != null && maxProg > 0 ? `${progress}/${maxProg} ${unit}` : `${progress} ${unit}`;
+}
+
+function createPoster(entry: Entry): HTMLElement {
+  const poster = document.createElement('div');
+  poster.className = 'relative overflow-hidden rounded-sm bg-skeleton md:rounded-poster';
+
+  if (entry.image) {
+    const img = document.createElement('img');
+    img.src = entry.image;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 200;
+    img.height = 280;
+    img.className =
+      'aspect-[5/7] w-full object-cover transition-[opacity,transform] duration-300 group-hover/card:scale-[1.04] group-hover/card:opacity-90';
+    poster.append(img);
+  } else {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'grid aspect-[5/7] w-full place-items-center text-caption text-faint';
+    placeholder.textContent = TYPE_LABELS[entry.media_type] ?? entry.media_type;
+    poster.append(placeholder);
+  }
+
+  return poster;
+}
+
+function ratingBadge(score: number): HTMLElement {
+  const badge = document.createElement('span');
+  badge.className =
+    'inline-flex h-[21px] items-center gap-[3px] rounded-[5px] bg-rating px-[5px] text-meta leading-none font-semibold text-on-rating shadow-small';
+  const star = document.createElement('span');
+  star.setAttribute('aria-hidden', 'true');
+  star.textContent = '★';
+  const value = document.createElement('span');
+  value.textContent = score % 1 === 0 ? score.toFixed(1) : score.toFixed(1);
+  const srScore = document.createElement('span');
+  srScore.className = 'sr-only';
+  srScore.textContent = 'score ';
+  badge.append(star, srScore, value);
+  return badge;
+}
+
+function progressBadge(entry: Entry): HTMLElement | null {
+  const text = progressText(entry);
+  if (!text) return null;
+  const badge = document.createElement('span');
+  badge.className =
+    'absolute bottom-1.5 left-1.5 rounded-[5px] bg-black/65 px-[7px] py-[3px] text-meta leading-[1.25] font-medium text-white';
+  badge.textContent = text;
+  return badge;
+}
+
 export function createCard(entry: Entry): HTMLLIElement {
   const li = document.createElement('li');
-  li.className = 'group/card relative min-w-0';
-
-  const poster = document.createElement('div');
-  poster.className = 'relative overflow-hidden rounded-poster bg-skeleton';
+  li.className =
+    'group/card relative min-w-0 [contain-intrinsic-size:auto_280px] [content-visibility:auto]';
 
   const a = document.createElement('a');
   a.className = 'block';
@@ -59,54 +116,23 @@ export function createCard(entry: Entry): HTMLLIElement {
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
 
-  if (entry.image) {
-    const img = document.createElement('img');
-    img.src = entry.image;
-    img.alt = entry.title;
-    img.loading = 'lazy';
-    img.width = 200;
-    img.height = 280;
-    img.className = 'aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90';
-    a.append(img);
-  } else {
-    const placeholder = document.createElement('div');
-    placeholder.className = 'grid aspect-[5/7] w-full place-items-center text-caption text-faint';
-    placeholder.textContent = TYPE_LABELS[entry.media_type] ?? entry.media_type;
-    a.append(placeholder);
-  }
-
-  const progress = entry.progress ?? 0;
-  const maxProg = entry.max_progress;
-  const hasMax = maxProg != null && maxProg > 0;
+  const poster = createPoster(entry);
 
   if (entry.score != null && entry.score > 0) {
-    const badge = document.createElement('span');
-    badge.className = 'absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 font-display text-caption font-semibold text-on-accent';
-    const star = document.createElement('span');
-    star.setAttribute('aria-hidden', 'true');
-    star.textContent = '★';
-    const value = document.createElement('span');
-    value.textContent = entry.score % 1 === 0 ? `${entry.score}` : entry.score.toFixed(1);
-    const srScore = document.createElement('span');
-    srScore.className = 'sr-only';
-    srScore.textContent = 'score ';
-    badge.append(star, srScore, value);
-    a.append(badge);
+    const badge = ratingBadge(entry.score);
+    badge.classList.add('absolute', 'top-1.5', 'left-1.5');
+    poster.append(badge);
   }
 
-  if (progress > 0 && entry.media_type !== 'movie') {
-    const badge = document.createElement('span');
-    badge.className = 'absolute top-1.5 right-1.5 rounded-sm bg-black/60 px-1.5 py-0.5 font-display text-caption font-medium text-white';
-    badge.textContent = hasMax
-      ? `${progress}/${maxProg}`
-      : `${progress} ${PROGRESS_UNITS[entry.media_type] ?? 'ep'}`;
-    a.append(badge);
-  }
+  const progress = progressBadge(entry);
+  if (progress) poster.append(progress);
 
-  poster.append(a);
+  a.append(poster);
+  li.append(a);
 
   const title = document.createElement('a');
-  title.className = 'mt-1.5 block font-display text-ui leading-[1.3] font-medium text-ink transition-colors hover:text-accent-strong';
+  title.className =
+    'mt-1.5 block font-display text-caption leading-[1.3] font-medium text-ink transition-colors group-hover/card:text-accent-strong md:mt-2 md:text-ui';
   title.href = entry.url;
   title.target = '_blank';
   title.rel = 'noopener noreferrer';
@@ -114,37 +140,31 @@ export function createCard(entry: Entry): HTMLLIElement {
   titleText.className = 'line-clamp-2';
   titleText.textContent = entry.title;
   title.append(titleText);
-
-  li.append(poster, title);
+  li.append(title);
 
   const caption = document.createElement('p');
-  caption.className = 'mt-0.5 truncate text-caption text-faint';
-
-  let first = true;
-  const add = (node: Node) => {
-    if (!first) caption.append(document.createTextNode(' · '));
-    caption.append(node);
-    first = false;
-  };
-
+  caption.className = 'mt-0.5 truncate text-caption text-muted';
   const label = statusLabel(entry);
   if (label) {
     const status = document.createElement('span');
     status.className = `font-medium ${STATUS_TEXT[entry.status!] ?? ''}`;
     status.textContent = label;
-    add(status);
+    caption.append(status);
   }
   const dateStr = formatDate(entry.progressed_at);
-  if (dateStr) add(document.createTextNode(dateStr));
+  if (dateStr) {
+    if (caption.childElementCount > 0) caption.append(document.createTextNode(' · '));
+    caption.append(document.createTextNode(dateStr));
+  }
+  if (caption.childElementCount > 0) li.append(caption);
 
-  if (!first) li.append(caption);
   return li;
 }
 
 export function showFallback(container: HTMLElement, message: string, onRetry?: () => void) {
   container.replaceChildren();
   const box = document.createElement(container.tagName === 'UL' ? 'li' : 'div');
-  box.className = 'col-span-full w-full px-5 py-8 text-center';
+  box.className = 'col-span-full flex w-full min-w-full flex-1 flex-col items-center gap-1.5 py-2 text-center';
   const p = document.createElement('p');
   p.className = 'text-meta text-muted';
   p.textContent = message;
@@ -152,7 +172,8 @@ export function showFallback(container: HTMLElement, message: string, onRetry?: 
   if (onRetry) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'mt-3 inline-flex min-h-11 items-center gap-1.5 px-3 text-meta font-medium text-accent transition-colors hover:text-accent-strong';
+    btn.className =
+      'inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-meta font-medium text-accent-strong transition-colors hover:bg-surface-hover';
     btn.innerHTML = `${RELOAD_SVG}<span>retry</span>`;
     btn.addEventListener('click', onRetry);
     box.append(btn);

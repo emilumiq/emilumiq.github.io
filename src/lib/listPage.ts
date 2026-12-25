@@ -13,9 +13,13 @@ export function mountListPage({
   errorMessage = 'could not load the list',
 }: ListPageOptions): void {
   const grid = document.getElementById('list-grid');
-  const statusEl = document.getElementById('list-status');
+  const statusEls = Array.from(document.querySelectorAll<HTMLElement>('[data-list-status]'));
   const filterRoot = document.querySelector<HTMLElement>('[data-status-filter]');
-  if (!grid || !statusEl || !filterRoot) return;
+  if (!grid || statusEls.length === 0 || !filterRoot) return;
+
+  const setStatus = (text: string) => {
+    for (const el of statusEls) el.textContent = text;
+  };
 
   const label = filterRoot.querySelector<HTMLElement>('[data-status-label]');
   const menuItems = Array.from(filterRoot.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
@@ -49,7 +53,7 @@ export function mountListPage({
     } else {
       grid.replaceChildren(...filtered.map((e) => createCard(e)));
     }
-    statusEl.textContent = filtered.length ? `${filtered.length}` : '';
+    setStatus(filtered.length ? `${filtered.length}` : '');
   };
 
   const apply = (items: Entry[]) => {
@@ -66,12 +70,12 @@ export function mountListPage({
   }
 
   const attempt = () => {
-    statusEl.textContent = 'loading…';
+    setStatus('loading…');
     load()
       .then(apply)
       .catch(() => {
         all = [];
-        statusEl.textContent = '';
+        setStatus('');
         showFallback(grid, errorMessage, attempt);
       });
   };

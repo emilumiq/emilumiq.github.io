@@ -4,24 +4,16 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import Panel from '../components/Panel.astro';
 import SkeletonRail from '../components/SkeletonRail.astro';
 import About from '../components/About.astro';
-import Projects from '../components/Projects.astro';
 import Footer from '../components/Footer.astro';
 import { watchlist, reading } from '../data/profile';
 ---
 
 <Base>
-  <div class="mx-auto flex w-full max-w-page justify-end px-4 pt-2">
+  <div class="mx-auto flex w-full max-w-page justify-end px-4 pt-2 max-md:hidden">
     <ThemeToggle />
   </div>
-  <main class="mx-auto flex w-full max-w-page flex-1 flex-col gap-3 px-4 py-2 pb-5">
-    <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <Panel id="about" class="min-w-0 scroll-mt-16" title="about" icon="user">
-        <About />
-      </Panel>
-      <Panel id="projects" class="min-w-0 scroll-mt-16" title="projects" icon="code">
-        <Projects />
-      </Panel>
-    </div>
+  <main class="mx-auto flex w-full max-w-page flex-1 flex-col gap-3 px-4 py-2 pb-5 max-md:gap-0 max-md:px-4 max-md:pt-0 max-md:pb-5">
+    <About />
 
     <Panel id="watching" class="scroll-mt-16" title={watchlist.title} icon="tv" href="/watching">
       <SkeletonRail id="watchlist-grid" label="watching" wide count={10} />

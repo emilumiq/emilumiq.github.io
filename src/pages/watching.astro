@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import Panel from '../components/Panel.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import StatusFilter from '../components/StatusFilter.astro';
@@ -16,26 +15,54 @@ const statuses = [
 ];
 ---
 
-<Base title="Watchlist · Emily">
-  <main class="mx-auto w-full max-w-wide flex-1 px-4 py-3 pb-5">
-    <h1 class="sr-only">watching</h1>
-    <div class="mb-2 flex items-center justify-between gap-3">
+<Base title="Watchlist · emily 🌸">
+  <main class="mx-auto w-full max-w-wide flex-1 px-4 py-3 pb-5 max-md:py-0 max-md:pb-0">
+    <div class="mb-2 hidden items-center justify-between gap-3 md:flex">
       <a
         href="/"
-        class="inline-flex min-h-11 items-center gap-1.5 text-meta font-medium text-accent transition-colors hover:text-accent-strong"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-meta font-medium text-accent-strong transition-colors hover:bg-surface-hover"
       >
         <Icon name="arrow-left" class="h-4 w-4" />
         home
       </a>
       <ThemeToggle />
     </div>
-    <Panel title="watching" icon="tv">
-      <div class="flex items-center gap-3 pb-2">
-        <StatusFilter statuses={statuses} />
-        <span id="list-status" class="ms-auto text-caption text-faint tabular-nums" aria-live="polite">loading…</span>
+
+    <div class="mb-2 flex items-center gap-2 md:hidden">
+      <a
+        href="/"
+        class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-1 text-meta font-medium text-accent-strong"
+      >
+        <Icon name="arrow-left" class="h-4 w-4" />
+        home
+      </a>
+      <StatusFilter statuses={statuses} />
+      <div class="ms-auto">
+        <ThemeToggle />
       </div>
-      <div id="list-grid" class="grid grid-cols-2 items-start gap-x-3 gap-y-3 pb-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
-    </Panel>
+    </div>
+
+    <section class="max-md:bg-transparent md:overflow-hidden md:rounded-md md:bg-elevated">
+      <div class="relative hidden h-11 items-center justify-center gap-2 px-4 md:flex">
+        <Icon name="tv" class="h-5 w-5 shrink-0 text-accent" />
+        <h1 class="font-display text-heading font-bold text-ink">watching</h1>
+        <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-3">
+          <span
+            class="text-caption text-faint tabular-nums"
+            data-list-status
+            aria-hidden="true"
+            >loading…</span
+          >
+        </div>
+      </div>
+      <h1 class="sr-only">watching</h1>
+      <div class="pb-4 md:px-4">
+        <ul
+          id="list-grid"
+          class="grid grid-cols-3 gap-x-2 gap-y-4 md:grid-cols-[repeat(auto-fill,minmax(165px,1fr))] md:gap-x-3 md:gap-y-5"
+        ></ul>
+      </div>
+    </section>
   </main>
   <Footer />
 </Base>

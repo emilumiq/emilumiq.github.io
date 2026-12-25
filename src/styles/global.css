@@ -25,3 +25,36 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+.theme-overlay-toggle {
+  position: relative;
+  isolation: isolate;
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--color-elevated) 88%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.theme-overlay-toggle svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.theme-overlay-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: inherit;
+  filter: blur(5px);
+  opacity: 0.45;
+  transform: scale(0.96);
+}
+
+@supports not (corner-shape: squircle) {
+  .theme-overlay-toggle {
+    border-radius: 12px;
+  }
+}

@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import StatusFilter from './StatusFilter.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  statuses: { value: string; label: string }[];
+}
+
+const { statuses } = Astro.props;
+---
+
+<div class="mb-2 flex items-center gap-2">
+  <a
+    href="/"
+    class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-accent-strong transition-colors hover:bg-surface-hover"
+  >
+    <Icon name="arrow-left" class="h-4 w-4" />
+    home
+  </a>
+  <StatusFilter statuses={statuses} />
+  <div class="ms-auto">
+    <ThemeToggle />
+  </div>
+</div>

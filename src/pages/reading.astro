@@ -17,15 +17,18 @@ const statuses = [
 
 <Base title="Reading · emily 🌸">
   <main class="mx-auto w-full max-w-wide flex-1 px-4 py-3 pb-5 max-md:py-0 max-md:pb-0">
-    <div class="mb-2 hidden items-center justify-between gap-3 md:flex">
+    <div class="mb-2 hidden items-center gap-2 md:flex">
       <a
         href="/"
-        class="inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-meta font-medium text-accent-strong transition-colors hover:bg-surface-hover"
+        class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-accent-strong transition-colors hover:bg-surface-hover"
       >
         <Icon name="arrow-left" class="h-4 w-4" />
         home
       </a>
-      <ThemeToggle />
+      <StatusFilter statuses={statuses} />
+      <div class="ms-auto">
+        <ThemeToggle />
+      </div>
     </div>
 
     <div class="mb-2 flex items-center gap-2 md:hidden">
